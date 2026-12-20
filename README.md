@@ -74,6 +74,7 @@ and run `main.py ingest`. It took about 40 minutes on a dual-core laptop.
 | `rag/rewrite.py` | Detects the company and plans extra searches |
 | `rag/rerank.py` | Optional second model that reorders results |
 | `rag/answer.py` | The answering rules and the citation check |
+| `rag/gemini.py`, `rag/backup.py` | Gemini, and Groq when Gemini cannot answer |
 | `rag/evaluate.py` | The scoring |
 
 ## Decisions
@@ -90,7 +91,10 @@ and run `main.py ingest`. It took about 40 minutes on a dual-core laptop.
 - Comparing two companies works only when the figure is found for both. "Compare Boeing's and
   AMD's employee numbers" found only Boeing's.
 - The citation check proves that a page was retrieved, not that the page supports the claim.
-- The free Gemini tier limits how many questions a public demo can answer each day.
+- Free quotas limit how many questions the public demo can answer. When Gemini's daily limit is
+  reached, Groq answers instead (`gpt-oss-120b`, then `gpt-oss-20b`), at about one question a minute
+  per model. The scores above were measured with Gemini only.
+  Groq was tried on 8 of the questions: 7 were right, and it wrongly refused one.
 
 ## Test data
 

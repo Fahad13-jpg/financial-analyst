@@ -7,7 +7,7 @@ from typing import Callable
 
 import numpy as np
 
-from rag import gemini
+from rag import backup
 from rag.answer import SYSTEM, build_prompt, unsupported_citations
 from rag.chunk import Chunk, chunk_pages
 from rag.embed import MODEL, embed_documents, embed_question
@@ -77,7 +77,7 @@ class Pipeline:
         k: int,
         mode: str,
         doc: str | None = None,
-        generate: Callable[[str, str], str] = gemini.generate,
+        generate: Callable[[str, str], str] = backup.generate,
     ) -> list[Chunk]:
         return self.retriever.search(question, k, mode, doc, plan=lambda q: search_queries(q, generate))
 
@@ -87,7 +87,7 @@ class Pipeline:
         k: int = 5,
         mode: str = "planned",
         doc: str | None = None,
-        generate: Callable[[str, str], str] = gemini.generate,
+        generate: Callable[[str, str], str] = backup.generate,
     ) -> Answer:
         chunks = self.search(question, k, mode, doc, generate)
         text = generate(SYSTEM, build_prompt(question, chunks, self.labels))

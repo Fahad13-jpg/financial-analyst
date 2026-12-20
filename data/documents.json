@@ -1,0 +1,6 @@
+[
+  {"id": "AMD_2022_10K", "label": "AMD 2022", "title": "AMD 2022 annual report (10-K)", "names": ["amd", "advanced micro devices"]},
+  {"id": "AMERICANEXPRESS_2022_10K", "label": "American Express 2022", "title": "American Express 2022 annual report (10-K)", "names": ["american express", "amex"]},
+  {"id": "BOEING_2022_10K", "label": "Boeing 2022", "title": "Boeing 2022 annual report (10-K)", "names": ["boeing"]},
+  {"id": "PEPSICO_2022_10K", "label": "PepsiCo 2022", "title": "PepsiCo 2022 annual report (10-K)", "names": ["pepsico", "pepsi"]}
+]

@@ -3,74 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Financial Filings Analyst</title>
+<title>Ask the annual reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap">
 <style>
   :root {
-    --paper: #f6f7f5; --card: #ffffff; --ink: #17211c; --soft: #5a665f; --line: #d9dfda;
-    --green: #14573b; --green-soft: #e3efe8; --warn: #8a4b00; --warn-soft: #fdf1df;
+    color-scheme: light dark;
+    --desk: light-dark(#ffdcd2, #2a1519); --shelf: light-dark(#990f3d, #6d1230); --shelf-d: light-dark(#6f0a2b, #470a1f);
+    --bg: light-dark(#fff, #171213); --ink: light-dark(#1f1719, #f4eceb); --soft: light-dark(#66575a, #b8a8a9);
+    --line: light-dark(#e6dcda, #3d3133); --fill: light-dark(#fff4f0, #241b1d);
+    --claret: light-dark(#990f3d, #ff9db5); --on-claret: light-dark(#fff, #3a0616);
+    --teal: light-dark(#0b6670, #7fd5dd); --teal-soft: light-dark(#d9f0f1, #16393d);
+    --mark: light-dark(#ffe27a, #6b5200); --sheet: light-dark(#fff, #211a1b);
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #101613; --card: #18201c; --ink: #e8eeea; --soft: #9daaa2; --line: #2c3832;
-      --green: #7fd0a6; --green-soft: #1d3429; --warn: #f2bd75; --warn-soft: #35280f;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
-  main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 64px; }
-  h1 { font: 600 clamp(1.7rem, 4vw, 2.4rem)/1.15 Georgia, serif; margin: 0 0 8px; text-wrap: balance; }
-  .intro { color: var(--soft); max-width: 62ch; margin: 0 0 28px; }
-  form { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; }
-  input, select, button { font: inherit; color: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); padding: 11px 14px; min-width: 0; }
-  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Libre Franklin", system-ui, "Segoe UI", sans-serif; overflow-x: clip; }
+  button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  .ask { background: var(--green); color: var(--paper); border-color: var(--green); font-weight: 600; }
-  .ask:disabled { opacity: .6; cursor: wait; }
-  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 32px; }
-  .examples button { font-size: .875rem; padding: 6px 12px; color: var(--soft); }
-  .examples button:hover { color: var(--ink); border-color: var(--green); }
-  .result { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
-  .result[hidden] { display: none; }
-  h2 { font-size: 1rem; margin: 0 0 12px; }
-  .answer { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .cite { font-size: .8rem; padding: 0 7px; margin: 0 1px; border: 0; border-radius: 5px; background: var(--green-soft); color: var(--green); }
-  .meta { color: var(--soft); font-size: .875rem; margin-top: 18px; }
-  .notice { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; }
-  .notice[hidden] { display: none; }
-  details { background: var(--card); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
-  details.target { border-color: var(--green); }
-  summary { cursor: pointer; padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; }
-  summary span:last-child { color: var(--green); font-size: .85rem; }
-  pre { margin: 0; padding: 0 14px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.55 ui-monospace, Consolas, monospace; max-height: 340px; overflow-y: auto; }
-  @media (max-width: 760px) { form, .result { grid-template-columns: minmax(0, 1fr); } }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .band { padding-inline: max(20px, calc((100% - 1180px) / 2)); }
+
+  /* The desk: the question on the left, the reports on a shelf on the right. */
+  .desk { background: var(--desk); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 0 clamp(28px, 5vw, 72px); align-items: end; position: relative; padding-top: clamp(28px, 5vw, 56px); }
+  .desk::after { content: ""; grid-column: 1 / -1; height: 22px; margin-inline: calc(-1 * max(20px, (100vw - 1180px) / 2)); background: linear-gradient(var(--shelf) 60%, var(--shelf-d) 60%); }
+  .words { align-self: center; padding-bottom: 36px; }
+  h1 { margin: 0; font-weight: 800; font-size: clamp(2.1rem, 4.6vw, 3.3rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+  .words p { margin: 16px 0 0; max-width: 44ch; font-size: 1.08rem; }
+
+  .covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+  .covers button { position: relative; aspect-ratio: 5 / 7.6; padding: 14px 12px; display: flex; flex-direction: column; text-align: left; border: 0; border-radius: 3px 5px 0 0; background: var(--paint); color: #fff; overflow: hidden; box-shadow: inset 7px 0 0 rgb(0 0 0 / .2), 8px 0 0 -2px rgb(60 10 20 / .16); transition: transform .18s; }
+  .covers button:hover { transform: translateY(-6px); }
+  .covers button[aria-pressed=true] { transform: translateY(-14px); }
+  .covers button[aria-pressed=true]::after { content: ""; position: absolute; inset: 0; border: 4px solid #fff; border-bottom: 0; border-radius: inherit; }
+  .covers.picked button[aria-pressed=false] { filter: saturate(.45) brightness(.82); }
+  .covers strong { font-weight: 700; font-size: clamp(.82rem, 1.5vw, 1.1rem); line-height: 1.15; padding-left: 5px; }
+  .covers span { font-size: .82rem; padding-left: 5px; margin-top: 3px; }
+  .covers svg { width: 120%; margin: auto -14px -14px 0; display: block; }
+  @media (prefers-reduced-motion: reduce) { .covers button { transition: none; } }
+
+  .asking { padding-block: 28px 14px; }
+  form { display: flex; gap: 8px; padding: 7px; background: var(--bg); border: 2px solid var(--ink); border-radius: 14px; }
+  form:focus-within { border-color: var(--claret); }
+  form input { flex: 1; border: 0; background: none; outline: 0; padding: 10px 12px; font-size: 1.1rem; }
+  form input::placeholder { color: var(--soft); opacity: 1; }
+  form button { min-height: 50px; padding: 0 30px; border: 0; border-radius: 9px; background: var(--claret); color: var(--on-claret); font-weight: 700; }
+  form button:disabled { opacity: .6; cursor: wait; }
+  .under { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; margin-top: 8px; font-size: .95rem; }
+  .under button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--teal); font-weight: 500; text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .under button:hover { text-decoration-thickness: 2px; }
+  #scope { flex-basis: 100%; margin: 0; color: var(--soft); min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+
+  .working { padding-block: 30px 90px; }
+  .working p { margin: 0 0 14px; font-weight: 600; font-size: 1.15rem; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 30%; border-radius: 3px; background: var(--claret); animation: slide 1.5s infinite ease-in-out; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: .5; } }
+
+  .notice { margin: 6px 0 24px; padding: 14px 18px; border-radius: 10px; background: light-dark(#ffe9c9, #45300f); color: light-dark(#6b3b00, #ffd59a); font-weight: 500; }
+
+  .result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4.5vw, 64px); padding-block: 22px 72px; align-items: start; }
+  .tag { display: inline-block; margin: 0 0 12px; padding: 3px 11px; border-radius: 6px; background: var(--fill); color: var(--soft); font-size: .9rem; }
+  h2 { margin: 0 0 18px; font-size: 1.55rem; font-weight: 700; line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; }
+  .answer { font-size: 1.1rem; line-height: 1.65; overflow-wrap: anywhere; }
+  .answer p, .answer ul { margin: 0; }
+  .answer > :is(p, ul) + :is(p, ul) { margin-top: 14px; }
+  .answer ul { padding: 0; list-style: none; }
+  .answer li { padding: 13px 0; border-top: 1px solid var(--line); }
+  .answer li:last-child { border-bottom: 1px solid var(--line); }
+  .cite { display: inline-block; margin: 0 3px; padding: 1px 9px; border: 0; border-radius: 6px; background: var(--teal-soft); color: var(--teal); font-size: .86rem; font-weight: 600; line-height: 1.7; white-space: nowrap; }
+  .cite:hover, .cite[aria-current=true] { background: var(--teal); color: var(--bg); }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 20px; color: var(--soft); font-size: .92rem; }
+  .foot button { min-height: 44px; padding: 6px 16px; border: 1.5px solid var(--line); border-radius: 9px; background: none; color: var(--ink); font-weight: 600; }
+  .foot button:hover { border-color: var(--ink); }
+
+  /* The source page, drawn as a sheet of paper. */
+  .pages { display: flex; gap: 6px; overflow-x: auto; padding: 3px 3px 0; }
+  .pages button { flex: none; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-bottom: 0; border-radius: 9px 9px 0 0; background: var(--fill); color: var(--soft); font-size: .9rem; font-weight: 600; }
+  .pages button[aria-selected=true] { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+  .pages :focus-visible { outline-offset: -4px; outline-color: currentColor; }
+  .sheet { background: var(--sheet); border: 1px solid var(--line); border-top: 4px solid var(--teal); box-shadow: 0 18px 40px rgb(60 20 30 / .14); padding: 22px clamp(18px, 3vw, 34px) 26px; }
+  .sheet header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+  .sheet header span { color: var(--soft); }
+  #text { margin-top: 16px; max-height: 420px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.7; }
+  mark { background: var(--mark); color: inherit; padding: 1px 3px; border-radius: 3px; font-weight: 600; }
+  .key { margin: 12px 0 0; color: var(--soft); font-size: .88rem; }
+
+  @media (max-width: 900px) {
+    .desk { grid-template-columns: minmax(0, 1fr); }
+    .words { padding-bottom: 30px; }
+    .covers { gap: 8px; max-width: 560px; }
+    .result { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .covers button { padding: 10px 5px; aspect-ratio: 5 / 8.6; }
+    .covers span { display: none; }
+    form { flex-direction: column; } form input { font-size: 1rem; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Ask the annual report</h1>
-  <p class="intro">Answers come only from the 2022 annual reports below, with the page behind every claim. If the reports don't contain the answer, it says so.</p>
+<header class="desk band">
+  <div class="words">
+    <h1>Ask four annual reports a question</h1>
+    <p>Answers come only from these 2022 reports, 1,073 pages in all, and each claim shows the page it came from. If the answer isn't there, it says so.</p>
+  </div>
+  <div class="covers" id="covers" role="group" aria-label="Search one report only"></div>
+</header>
 
-  <form id="form">
-    <input id="question" aria-label="Your question" placeholder="What drove AMD's revenue change in 2022?" minlength="3" maxlength="500" required autocomplete="off">
-    <select id="doc" aria-label="Report to search"><option value="">All reports</option></select>
-    <button class="ask" id="ask">Ask</button>
-  </form>
-  <div class="examples" id="examples"></div>
+<main class="band">
+  <section class="asking">
+    <form id="form">
+      <input id="question" aria-label="Your question" placeholder="Ask about revenue, risks, staff, taxes" minlength="3" maxlength="500" required autocomplete="off">
+      <button id="ask">Ask</button>
+    </form>
+    <div class="under">
+      <p id="scope"></p>
+      <div class="under" id="examples" style="margin:0"></div>
+    </div>
+  </section>
 
   <p class="notice" id="notice" role="alert" hidden></p>
+  <section class="working" id="working" role="status" hidden><p id="progress"></p><div class="bar"><i></i></div></section>
+
   <section class="result" id="result" hidden>
     <div>
-      <h2>Answer</h2>
+      <p class="tag" id="tag" hidden>Saved example. Ask your own question above.</p>
+      <h2 id="asked"></h2>
       <div class="answer" id="answer" aria-live="polite"></div>
-      <p class="meta" id="meta"></p>
+      <div class="foot"><span id="meta"></span><button type="button" id="copy">Copy answer</button></div>
     </div>
-    <div>
-      <h2>Pages the answer was based on</h2>
-      <div id="sources"></div>
+    <div id="evidence">
+      <div class="pages" id="pages" role="tablist" aria-label="Pages the search found"></div>
+      <div class="sheet" id="sheet" role="tabpanel" tabindex="0">
+        <header><strong id="from"></strong><span id="page"></span></header>
+        <div id="text"></div>
+      </div>
+      <p class="key" id="key"></p>
     </div>
   </section>
 </main>
 
+<!-- A real answer saved from the live app, so the page is not empty at first. -->
+<script type="application/json" id="saved">{"question": "What was Boeing's total revenue in 2022 compared to 2021?", "answer": "- Boeing's total revenue in 2022 was $66,608 million [Boeing 2022, p. 24].\n- Boeing's total revenue in 2021 was $62,286 million [Boeing 2022, p. 24].\n- Revenues increased by $4,322 million in 2022 compared with 2021 [Boeing 2022, p. 24].", "unsupported": [], "seconds": 2.4, "sources": [{"label": "Boeing 2022", "page": 24, "text": "iminations and other (231) (347) (65)\nTotal $66,608 $62,286 $58,158 \nRevenues increased by $4,322 million in 2022 compared with 2021 driven by higher revenues at BCA and BGS, partially offset by lower\nrevenues at BDS. BCA revenues increased by $6,374 million primarily driven by higher 737 and 787 deliveries. BGS revenues increased by\n$1,283 million primarily due to higher commercial services volume, partially offset by lower government services volume and performance. BDS\nrevenues decreased by $3,378 million primarily due to charges on development programs, unfavorable performance across other defense\nprograms, and lower P-8 and weapons volume.\nRevenues increased by $4,128 million in 2021 compared with 2020 driven by higher revenues at BCA, BDS and BGS. BCA revenues increased\nby $3,331 million primarily driven by higher 737 MAX deliveries due to recertification and return to service in most jurisdictions and the absence\nof $498 million of 737 MAX customer considerations which reduced revenues in 2020, partially offset by lower 787 deliveries in 2021. BDS\nrevenues increased by $283 million primarily from higher revenue on the\n(1)\n(1)\n22", "cited": true}, {"label": "Boeing 2022", "page": 28, "text": "Table of Contents\nThe following table summarizes cost of sales:\n(Dollars in millions)\nYears ended December 31 2022 2021 Change 2021 2020 Change\nCost of sales $63,106 $59,269 $3,837 $59,269 $63,843 ($4,574)\nCost of sales as a % of Revenues 94.7 % 95.2 % (0.5)% 95.2 % 109.8 % (14.6)%\nCost of sales increased by $3,837 million in 2022 compared with 2021, primarily due to charges recorded at BDS and higher revenues at BCA.\nCost of sales as a percentage of Revenues remained largely consistent in 2022 compared to 2021.\nCost of sales decreased by $4,574 million in 2021 compared with 2020, primarily due to higher earnings charges at BCA, BDS and BGS in 2020,\npartially offset by higher costs as a result of higher revenues in 2021 and the reach-forward loss on the 787 program. Cost of sales as a\npercentage of Revenues decreased in 2021 compared to 2020 primarily due to higher earnings charges at BCA and BGS in 2020 and higher\nrevenues in 2021.\nResearch and Development The following table summarizes our Research and development expense:\n(Dollars in millions)\nYears ended December 31, 2022 2021 2020\nCommercial Airplanes $1,510 $1,140 $1,385 \nDefense, Space & Security 945 818 713 \nGlobal Services 119 107 138 \nOther 278 184 240 \nTotal $2,852 $2,249 $2,476 \nResearch and development expense increased by $603 million in 2022 compared with 2021 primarily due to higher research and development\nexpenditures on 777X, 737 MAX, as well as BCA and enterprise investments in product development.", "cited": false}, {"label": "Boeing 2022", "page": 31, "text": "Table of Contents\nResults of Operations\n(Dollars in millions)\nYears ended December 31, 2022 2021 2020\nRevenues $25,867 $19,493 $16,162 \n% of total company revenues 39 % 31 % 28 %\nLoss from operations ($2,370) ($6,475) ($13,847)\nOperating margins (9.2)% (33.2)% (85.7)%\nResearch and development $1,510 $1,140 $1,385 \nRevenues\nBCA revenues increased by $6,374 million in 2022 compared with 2021 primarily due to higher 737 and 787 deliveries in 2022.\nBCA revenues increased by $3,331 million in 2021 compared with 2020 primarily due to higher 737 MAX deliveries driven by recertification and\nreturn to service in most jurisdictions and the absence of charges for 737 MAX customer considerations which reduced revenues in 2020,\npartially offset by lower 787 deliveries in 2021.\nBCA deliveries, including intercompany deliveries, as of December 31 were as follows:\n737 * 747 767 * 777 787 Total\n2022\nCumulative deliveries 8,132 1,572 1,271 1,701 1,037\nDeliveries 387 (13) 5 33 (15) 24 31 480\n2021\nCumulative deliveries 7,745 1,567 1,238 1,677 1,006\nDeliveries 263 (16) 7 32 (13) 24 14 340\n2020\nCumulative deliveries 7,482 1,560 1,206 1,653 992\nDeliveries 43 (14) 5 30 (11) 26 53 157\n* Intercompany deliveries identified by parentheses\nLoss From Operations\nBCA loss from operations was $2,370 million in 2022 compared with $6,475 million in 2021 reflecting higher 737 deliveries and lower abnormal", "cited": false}, {"label": "Boeing 2022", "page": 38, "text": "Table of Contents\nDeliveries of new-build production units, including remanufactures and modifications, were as follows:\nYears ended December 31, 2022 2021 2020\nF/A-18 Models 14 21 20 \nF-15 Models 12 16 4 \nCH-47 Chinook (New) 19 15 27 \nCH-47 Chinook (Renewed) 9 5 3 \nAH-64 Apache (New) 25 27 19 \nAH-64 Apache (Remanufactured) 50 56 52 \nMH-139 Grey Wolf 4 \nKC-46 Tanker 15 13 14 \nP-8 Models 12 16 15 \nCommercial Satellites 4 \nMilitary Satellites 1 \nTotal 165 169 154 \nRevenues\nBDS revenues in 2022 decreased by $3,378 million compared with 2021 primarily due to charges on development programs. Unfavorable\nperformance across other defense programs and lower P-8 and weapons volume also contributed to the decrease in revenue. Cumulative\ncontract catch-up adjustments in 2022 were $1,858 million more unfavorable than the prior year largely due to charges on development\nprograms.\nBDS revenues in 2021 increased by $283 million compared with 2020 primarily due to higher revenue on the KC-46A Tanker program due to\nnew orders for 27 aircraft received during the first quarter of 2021 and lower charges in 2021. This was partially offset by lower revenues on\nrotorcraft programs, Commercial Crew and VC-25B. Cumulative contract catch-up adjustments in 2021 were $56 million less unfavorable than\nthe prior year, largely due to the lower charges described below.\n(Loss)/earnings From Operations", "cited": false}, {"label": "Boeing 2022", "page": 27, "text": "Table of Contents\nOther Earnings Items\n(Dollars in millions)\nYears ended December 31, 2022 2021 2020\nLoss from operations ($3,547) ($2,902) ($12,767)\nOther income, net 1,058 551 447 \nInterest and debt expense (2,533) (2,682) (2,156)\nLoss before income taxes (5,022) (5,033) (14,476)\nIncome tax (expense)/benefit (31) 743 2,535 \nNet loss from continuing operations (5,053) (4,290) (11,941)\nLess: net loss attributable to noncontrolling interest (118) (88) ($68)\nNet loss attributable to Boeing Shareholders ($4,935) ($4,202) ($11,873)\nNon-operating pension income included in Other income, net was $881 million in 2022, $528 million in 2021, and $340 million in 2020. The\nincreased income in 2022 compared to 2021 was primarily due to lower amortization of net actuarial losses in 2022 and a settlement loss\nrecorded in 2021. The increased income in 2021 compared to 2020 was primarily due to lower interest cost and higher expected return on plan\nassets, partially offset by higher amortization of net actuarial losses and higher settlement charges.\nNon-operating postretirement income included in Other income, net was $58 million in 2022, compared with income of $1 million in 2021 and\nexpense of $16 million in 2020. The increased income in 2022 and 2021 was due to lower amortization of net actuarial losses.\nInterest and debt expense decreased by $149 million in 2022 primarily due to lower average debt balances and increased by $526 million in", "cited": false}, {"label": "Boeing 2022", "page": 54, "text": "Table of Contents\nItem 8. Financial Statements and Supplementary Data\nIndex to the Consolidated Financial Statements\n Page\nConsolidated Statements of Operations 53\nConsolidated Statements of Comprehensive Income 54\nConsolidated Statements of Financial Position 55\nConsolidated Statements of Cash Flows 56\nConsolidated Statements of Equity 57\nSummary of Business Segment Data 58\nNote 1 - Summary of Significant Accounting Policies 59\nNote 2 - Goodwill and Acquired Intangibles 70\nNote 3 - Earnings Per Share 70\nNote 4 - Income Taxes 72\nNote 5 - Accounts Receivable 75\nNote 6 - Allowance for Losses on Financial Assets 76\nNote 7 - Inventories 76\nNote 8 - Contracts with Customers 77\nNote 9 - Customer Financing 78\nNote 10 - Property, Plant and Equipment 80\nNote 11 - Investments 81\nNote 12 - Leases 81\nNote 13 - Liabilities, Commitments and Contingencies 83\nNote 14 - Arrangements with Off-Balance Sheet Risk 88\nNote 15 - Debt 89\nNote 16 - Postretirement Plans 90\nNote 17 - Share-Based Compensation and Other Compensation Arrangements 99\nNote 18 - Shareholders’ Equity 103\nNote 19 - Derivative Financial Instruments 104\nNote 20 - Fair Value Measurements 106\nNote 21 - Legal Proceedings 108\nNote 22 - Segment and Revenue Information 109\nReports of Independent Registered Public Accounting Firm 115\n52", "cited": false}, {"label": "Boeing 2022", "page": 63, "text": "Table of Contents\nThe Boeing Company and Subsidiaries\nNotes to the Consolidated Financial Statements\nYears ended December 31, 2022, 2021 and 2020\n(Dollars in millions, except otherwise stated)\nNote 1 – Summary of Significant Accounting Policies\nPrinciples of Consolidation and Basis of Presentation\nThe Consolidated Financial Statements included in this report have been prepared by management of The Boeing Company (herein referred to\nas “Boeing,” the “Company,” “we,” “us” or “our”). These statements include the accounts of all majority-owned subsidiaries and variable interest\nentities that are required to be consolidated. All significant intercompany accounts and transactions have been eliminated. As described in Note\n22, we operate in four reportable segments: Commercial Airplanes (BCA), Defense, Space & Security (BDS), Global Services (BGS) and Boeing\nCapital (BCC).\nUse of Estimates\nThe preparation of financial statements in conformity with U.S. generally accepted accounting principles (GAAP) requires management to make\nestimates and assumptions that affect the reported amounts of assets and liabilities and disclosure of contingent assets and liabilities at the date\nof the financial statements and the reported amounts of revenues and expenses during the reporting period. Actual results could differ from\nthose estimates.\nOperating Cycle", "cited": false}, {"label": "Boeing 2022", "page": 115, "text": "Table of Contents\nBCA revenues by customer location consisted of the following:\nYears ended December 31, 2022 2021 2020\nRevenue from contracts with customers:\nAsia $4,484 $2,792 $2,679 \nEurope 4,038 4,334 3,872 \nMiddle East 2,003 1,098 1,647 \nOther non-U.S. 3,042 1,681 513 \nTotal non-U.S. revenues 13,567 9,905 8,711 \nUnited States 12,167 9,472 7,899 \nEstimated potential concessions and other considerations to 737 MAX\ncustomers 16 14 (498)\nTotal revenues from contracts with customers 25,750 19,391 16,112 \nIntersegment revenues, eliminated on consolidation 117 102 50 \nTotal segment revenues $25,867 $19,493 $16,162 \nRevenue recognized on fixed-price contracts 100 % 100 % 100 %\nRevenue recognized at a point in time 100 % 100 % 100 %\nBDS revenues on contracts with customers, based on the customer's location, consisted of the following:\nYears ended December 31, 2022 2021 2020\nRevenue from contracts with customers:\nU.S. customers $17,144 $19,869 $19,662 \nNon-U.S. customers 6,018 6,671 6,595 \nTotal segment revenue from contracts with customers $23,162 $26,540 $26,257 \nRevenue recognized over time 99 % 99 % 98 %\nRevenue recognized on fixed-price contracts 60 % 68 % 69 %\nRevenue from the U.S. government 89 % 89 % 89 %\nIncludes revenues earned from foreign military sales through the U.S. government.\n(1)\n(1)\n(1)\n111", "cited": false}, {"label": "Boeing 2022", "page": 114, "text": "Table of Contents\nWhile our principal operations are in the United States, Canada and Australia, some key suppliers and subcontractors are located in Europe and\nJapan. Revenues, including foreign military sales, are reported by customer location and consisted of the following:\nYears ended December 31, 2022 2021 2020\nAsia $8,393 $5,845 $5,931 \nEurope 7,916 8,967 7,961 \nMiddle East 5,047 4,653 5,308 \nCanada 1,612 969 1,302 \nOceania 1,576 1,147 832 \nAfrica 418 239 114 \nLatin America, Caribbean and other 2,412 1,376 229 \nTotal non-U.S. revenues 27,374 23,196 21,677 \nUnited States 39,218 39,076 36,979 \nEstimated potential concessions and other considerations to 737 MAX customers 16 14 (498)\nTotal revenues $66,608 $62,286 $58,158 \nRevenues from the U.S. government (including foreign military sales through the U.S. government), primarily recorded at BDS and BGS,\nrepresented 40%, 49% and 51% of consolidated revenues for 2022, 2021 and 2020, respectively. Approximately 4% of operating assets were\nlocated outside the United States as of December 31, 2022 and 2021.\nThe following tables present BCA, BDS and BGS revenues from contracts with customers disaggregated in a number of ways, such as\ngeographic location, contract type and the method of revenue recognition. We believe these best depict how the nature, amount, timing and\nuncertainty of our revenues and cash flows are affected by economic factors.\n110", "cited": false}, {"label": "Boeing 2022", "page": 22, "text": "Table of Contents\nItem 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations\nConsolidated Results of Operations and Financial Condition\nOverview\nWe are a global market leader in the design, development, manufacture, sale, service and support of commercial jetliners, military aircraft,\nsatellites, missile defense, human space flight and launch systems and services. We are one of the two major manufacturers of 100+ seat\nairplanes for the worldwide commercial airline industry and one of the largest defense contractors in the U.S. While our principal operations are\nin the U.S., we conduct operations in an expanding number of countries and rely on an extensive network of non-U.S. partners, key suppliers\nand subcontractors.\nOur strategy is centered on successful execution in healthy core businesses – Commercial Airplanes (BCA), Defense, Space & Security (BDS)\nand Global Services (BGS) – supplemented and supported by Boeing Capital (BCC). Taken together, these core businesses have historically\ngenerated substantial earnings and cash flow that enable our investments in new products and services. We focus on producing the products\nand providing the services that the market demands, and continue to find new ways to improve efficiency and quality to provide a fair return for\nour shareholders. BCA is committed to being the leader in commercial aviation by offering airplanes and services that deliver superior design,", "cited": false}, {"label": "Boeing 2022", "page": 13, "text": "1 to our Consolidated Financial Statements on\npages 59 - 69 of this Form 10-K.\nWe may not realize the anticipated benefits of mergers, acquisitions, joint ventures/strategic alliances or divestitures.\nAs part of our business strategy, we may merge with or acquire businesses and/or form joint ventures and strategic alliances. Whether we\nrealize the anticipated benefits from these acquisitions and related activities depends, in part, upon our ability to integrate the operations of the\nacquired business, the performance of the underlying product and service portfolio, and the performance of the management team and other\npersonnel of the acquired operations. Accordingly, our financial results could be adversely affected by unanticipated performance issues, legacy\nliabilities, transaction-related charges, amortization of expenses related to intangibles, charges for impairment of long-term assets, credit\n11", "cited": false}]}</script>
 <script>
 const $ = id => document.getElementById(id);
 const EXAMPLES = [
@@ -79,94 +156,201 @@ const EXAMPLES = [
   "What production rate changes is Boeing forecasting for FY2023?",
   "What was Intel's total revenue in 2022?",
 ];
+// Cover colour and drawing for each report; a new report gets the plain cover.
+const PINS = [28, 46, 64, 82].map(n => `<path d="M${n} 6v12M${n} 92v12M6 ${n}h12M92 ${n}h12" stroke="#ffd9a8" stroke-width="5"/>`).join("");
+const COVERS = {
+  AMD_2022_10K: ["light-dark(#1f1719, #4a383e)", `${PINS}<rect x="16" y="16" width="78" height="78" rx="6" fill="#ef6b3a"/><path d="M94 16v72a6 6 0 0 1-6 6H16z" fill="#cf4f22"/><rect x="36" y="36" width="38" height="38" rx="3" fill="#1f1719"/>`],
+  AMERICANEXPRESS_2022_10K: ["#0b6670", `<g transform="rotate(-14 55 60)"><rect x="6" y="28" width="104" height="66" rx="8" fill="#bfe6e6"/><path d="M110 28v58a8 8 0 0 1-8 8H30z" fill="#97d0d1"/><rect x="18" y="44" width="18" height="14" rx="3" fill="#f2b632"/><path d="M18 74h46M18 84h28" stroke="#0b6670" stroke-width="5" stroke-linecap="round"/></g>`],
+  BOEING_2022_10K: ["#27508f", `<path d="M14 98 92 22c8-7 18-9 20-6s0 12-7 19L30 110z" fill="#fff"/><path d="M62 52 12 46l-8 8 42 14zM78 66l8 46-9 8-16-38z" fill="#c9daf5"/><path d="M30 110 105 35c7-7 9-16 7-19L22 104z" fill="#dfe9fa"/><path d="M24 88 6 86l-5 5 14 7zM34 98l3 18-5 5-9-14z" fill="#c9daf5"/>`],
+  PEPSICO_2022_10K: ["#b8323c", `<path d="M34 22h44l7 10v80H27V32z" fill="#ffe9e2"/><path d="M62 22h16l7 10v80H68z" fill="#f2c6bb"/><path d="M27 62c20-14 38 12 58-4v26c-20 14-38-12-58 4z" fill="#27508f"/><path d="M34 22h44l-3-6H37z" fill="#fff"/>`],
+};
+let docs = [], doc = "", pages = [], plain = "", timer;
 
-for (const text of EXAMPLES) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = text;
-  button.onclick = () => { $("question").value = text; $("doc").value = ""; $("form").requestSubmit(); };
-  $("examples").append(button);
+// Text is only ever added as text, never as HTML, so nothing in a document can run as code.
+function make(tag, kind, text) {
+  const box = document.createElement(tag);
+  if (kind) box.className = kind;
+  if (text !== undefined) box.textContent = text;
+  return box;
+}
+const button = (kind, text, act) => Object.assign(make("button", kind, text), { type: "button", onclick: act });
+const company = label => label.replace(/ \d{4}$/, "");
+
+function choose(id) {
+  doc = doc === id ? "" : id;
+  $("covers").classList.toggle("picked", !!doc);
+  for (const cover of $("covers").children) cover.setAttribute("aria-pressed", cover.dataset.id === doc);
+  const picked = docs.find(d => d.id === doc);
+  $("scope").replaceChildren(make("span", "", picked ? `Searching only ${company(picked.label)}.` : "Searching all the reports. Pick a cover to search just one."));
+  if (picked) $("scope").append(button("", "Search all reports", () => choose(doc)));
 }
 
-fetch("/api/documents").then(r => r.json()).then(docs => {
-  for (const doc of docs) $("doc").append(new Option(doc.label, doc.id));
-}).catch(() => showNotice("The list of reports could not be loaded. Reload the page to try again."));
-
-function showNotice(text) {
+function notice(text) {
   $("notice").textContent = text;
   $("notice").hidden = !text;
 }
 
-function openSource(label, page) {
-  const matches = [...$("sources").children].filter(s => s.dataset.label === label && s.dataset.page === page);
-  for (const s of $("sources").children) s.classList.toggle("target", matches.includes(s));
-  for (const s of matches) s.open = true;
-  matches[0]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+function openPage(label, page) {
+  const found = pages.find(p => p.label === label && p.page === page);
+  if (!found) return;
+  for (const tab of $("pages").children) {
+    const on = tab.dataset.key === `${label}|${page}`;
+    tab.setAttribute("aria-selected", on);
+    if (on) $("pages").scrollLeft = tab.offsetLeft - $("pages").offsetLeft - 40;
+  }
+  for (const cite of $("answer").querySelectorAll(".cite")) cite.setAttribute("aria-current", cite.dataset.key === `${label}|${page}`);
+  $("from").textContent = `${label} annual report`;
+  $("page").textContent = `PDF page ${page}`;
+  const marked = highlight(found.text);
+  $("text").scrollTop = 0;
+  const first = $("text").querySelector("mark");
+  if (first) $("text").scrollTop = first.offsetTop - $("text").offsetTop - 60;
+  $("key").textContent = `${marked ? "Figures that also appear in the answer are highlighted. " : ""}This is the part of the page the search found, as plain text.`;
 }
 
-// Text is only ever added as text, never as HTML, so nothing in a document can run as code.
-function showAnswer(text) {
-  $("answer").replaceChildren();
-  for (const part of text.replaceAll("**", "").split(/(\[[^\[\]]*\bpp?\.[^\[\]]*\])/)) {
-    const cite = part.match(/^\[(.+?),?\s*pp?\.\s*(\d+)/);
-    if (!cite) { $("answer").append(part); continue; }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "cite";
-    button.textContent = part.slice(1, -1);
-    button.onclick = () => openSource(cite[1], cite[2]);
-    $("answer").append(button);
+// Marks the answer's figures in the page. Years are skipped: they are everywhere.
+function highlight(text) {
+  const figures = [...new Set(plain.match(/\d[\d,.]*\d/g) || [])].filter(n => !/^(19|20)\d\d$/.test(n) && n.replace(/\D/g, "").length > 2);
+  $("text").replaceChildren();
+  if (!figures.length) { $("text").append(text); return false; }
+  const parts = text.split(new RegExp(`(?<![\\d,.])(${figures.sort((a, b) => b.length - a.length).map(n => n.replaceAll(".", "\\.")).join("|")})(?![\\d]|[,.]\\d)`));
+  $("text").append(...parts.map((part, i) => i % 2 ? make("mark", "", part) : part));
+  return parts.length > 1;
+}
+
+// Adds one line of the answer: **bold** text, and a button for every page it cites.
+function addLine(box, line) {
+  for (const part of line.split(/(\[[^\[\]]*\bpp?\.[^\[\]]*\])/)) {
+    if (!/^\[.*\bpp?\./.test(part)) {
+      part.split("**").forEach((bit, i, all) => box.append(i % 2 && i < all.length - 1 ? make("strong", "", bit) : bit));
+      continue;
+    }
+    let label = "";
+    for (const one of part.slice(1, -1).split(";")) {
+      const cite = one.match(/^\s*(.*?),?\s*\bpp?\.\s*(.*)$/);
+      if (!cite) { box.append(one); continue; }
+      label = cite[1] || label;
+      const name = label;
+      for (const number of cite[2].match(/\d+/g) || []) {
+        const chip = button("cite", `${company(name)}, p. ${number}`, () => {
+          openPage(name, +number);
+          if (matchMedia("(max-width: 900px)").matches) $("evidence").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        });
+        chip.dataset.key = `${name}|${number}`;
+        box.append(chip);
+      }
+    }
   }
 }
 
-function showSources(sources) {
-  $("sources").replaceChildren(...sources.map(source => {
-    const box = document.createElement("details");
-    box.dataset.label = source.label;
-    box.dataset.page = source.page;
-    const summary = document.createElement("summary");
-    const name = document.createElement("span");
-    name.textContent = `${source.label}, p. ${source.page}`;
-    const cited = document.createElement("span");
-    cited.textContent = source.cited ? "Cited" : "";
-    summary.append(name, cited);
-    const text = document.createElement("pre");
-    text.textContent = source.text;
-    box.append(summary, text);
-    return box;
+function showAnswer(text) {
+  $("answer").replaceChildren();
+  // "... million [AMD 2022, p. 4]." reads better with the full stop before the page link.
+  const lines = text.replace(/\s*((?:\[[^\[\]]*\bpp?\.[^\[\]]*\]\s*)+)\.(?=\s|$)/g, ". $1").split("\n").filter(line => line.trim());
+  let list = null;
+  for (const line of lines) {
+    const bullet = line.match(/^\s*[-*•]\s+(.*)/);
+    if (bullet && lines.length > 1) {
+      if (!list) $("answer").append(list = make("ul"));
+      const item = make("li");
+      addLine(item, bullet[1]);
+      list.append(item);
+    } else {
+      list = null;
+      const paragraph = make("p");
+      addLine(paragraph, bullet ? bullet[1] : line);
+      $("answer").append(paragraph);
+    }
+  }
+}
+
+function show(question, data, saved) {
+  plain = data.answer.replace(/\[[^\[\]]*\bpp?\.[^\[\]]*\]/g, "");
+  // Several passages can come from one page: show them together, cited pages first.
+  pages = [];
+  for (const source of data.sources) {
+    const same = pages.find(p => p.label === source.label && p.page === source.page);
+    if (same) { same.text += `\n\n[…]\n\n${source.text}`; same.cited ||= source.cited; }
+    else pages.push({ ...source });
+  }
+  pages.sort((a, b) => b.cited - a.cited);
+  $("tag").hidden = !saved;
+  $("asked").textContent = question;
+  showAnswer(data.answer);
+  $("pages").replaceChildren(...pages.map(p => {
+    const tab = button("", `${company(p.label)}, p. ${p.page}${p.cited ? "" : " (not cited)"}`, () => openPage(p.label, p.page));
+    tab.setAttribute("role", "tab");
+    tab.dataset.key = `${p.label}|${p.page}`;
+    return tab;
   }));
+  $("evidence").hidden = !pages.length;
+  const cited = pages.filter(p => p.cited).length;
+  $("meta").textContent = `${saved ? "Took" : "Answered in"} ${data.seconds} seconds. ${cited ? `Cites ${cited} of the ${pages.length} pages it read.` : `It read ${pages.length} pages and cites none.`}`;
+  notice(data.unsupported.length ? `Check this answer: it cites pages that were not found by the search (${data.unsupported.join("; ")}).` : "");
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(`${question}\n\n${data.answer.replaceAll("**", "")}`); $("copy").textContent = "Copied"; }
+    catch { $("copy").textContent = "Could not copy"; }
+    setTimeout(() => { $("copy").textContent = "Copy answer"; }, 2000);
+  };
+  $("result").hidden = false;
+  if (pages.length) openPage(pages[0].label, pages[0].page);
+}
+
+function working(on) {
+  clearTimeout(timer);
+  $("ask").disabled = on;
+  $("working").hidden = !on;
+  if (!on) return;
+  $("result").hidden = true;
+  notice("");
+  $("progress").textContent = "Searching the reports and writing the answer…";
+  timer = setTimeout(() => { $("progress").textContent = "Still working. The first question after a quiet spell can take about 20 seconds…"; }, 8000);
 }
 
 $("form").onsubmit = async event => {
   event.preventDefault();
   if ($("ask").disabled) return;
-  $("ask").disabled = true;
-  $("ask").textContent = "Reading…";
-  showNotice("");
-  $("result").hidden = true;
+  const question = $("question").value.trim();
+  working(true);
   try {
     const response = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: $("question").value, doc: $("doc").value || null }),
+      body: JSON.stringify({ question, doc: doc || null }),
     });
     const data = await response.json();
-    if (!response.ok) {
-      showNotice(typeof data.detail === "string" ? data.detail : "Please ask a question of 3 to 500 characters.");
-      return;
-    }
-    showAnswer(data.answer);
-    showSources(data.sources);
-    if (data.unsupported.length) showNotice(`Check this answer: it cites pages that were not found by the search (${data.unsupported.join("; ")}).`);
-    $("meta").textContent = `Answered in ${data.seconds} seconds. Page numbers are PDF pages.`;
-    $("result").hidden = false;
+    working(false);
+    if (!response.ok) { notice(typeof data.detail === "string" ? data.detail : "Please ask a question of 3 to 500 characters."); return; }
+    show(question, data);
   } catch {
-    showNotice("The server could not be reached. Check your connection and try again.");
-  } finally {
-    $("ask").disabled = false;
-    $("ask").textContent = "Ask";
+    working(false);
+    notice("The server could not be reached. Check your connection and try again.");
   }
 };
+
+$("examples").append(...EXAMPLES.map(text => button("", text, () => {
+  if ($("ask").disabled) return;
+  if (doc) choose(doc);
+  $("question").value = text;
+  $("form").requestSubmit();
+})));
+
+const saved = JSON.parse($("saved").textContent);
+show(saved.question, saved, true);
+
+fetch("/api/documents").then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(list => {
+  docs = list;
+  $("covers").append(...list.map(d => {
+    const [paint, art] = COVERS[d.id] || ["#5a3b45", ""];
+    const cover = button("", undefined, () => choose(d.id));
+    cover.dataset.id = d.id;
+    cover.style.setProperty("--paint", paint);
+    cover.append(make("strong", "", company(d.label)), make("span", "", `${d.label.match(/\d{4}$/) || ""} annual report`));
+    cover.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 110 120" aria-hidden="true">${art}</svg>`);
+    return cover;
+  }));
+  doc = ""; choose("");
+}).catch(() => notice("The list of reports could not be loaded. Reload the page to try again."));
 </script>
 </body>
 </html>

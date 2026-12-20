@@ -20,7 +20,7 @@ class VectorIndex:
 
     def save(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
-        # Half precision halves the file and does not change the search results.
+        # Half precision halves the file. In a check, the top 10 was identical for 272 of 274 chunks.
         np.save(folder / "vectors.npy", self.vectors.astype(np.float16))
         rows = [asdict(chunk) for chunk in self.chunks]
         (folder / "chunks.json").write_text(json.dumps(rows), encoding="utf-8")

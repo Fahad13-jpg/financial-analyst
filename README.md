@@ -1,5 +1,9 @@
 # Financial Filings Analyst
 
+**Live demo: https://financial-analyst-orcin.vercel.app**
+
+The first question after a quiet spell takes longer. It runs on free quotas.
+
 Ask questions about the 2022 annual reports of AMD, American Express, Boeing and PepsiCo
 (1,073 PDF pages). Every claim links to the page it came from, and when the reports do not
 hold the answer, it says so.
